@@ -1,4 +1,4 @@
-import cors, { CorsOptions } from 'cors';
+import cors, { CorsOptions } from "cors";
 
 const corsOptions: CorsOptions = {
   origin: process.env.FRONTEND_URL,
