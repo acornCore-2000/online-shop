@@ -1,3 +1,4 @@
+
 import { Router, NextFunction } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
@@ -81,18 +82,18 @@ router.post("/signup", authLimiter, async (req, res, next: NextFunction) => {
     );
 
     res.cookie("refreshToken", refreshToken, {
-  httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-  sameSite: "strict",
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-});
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
 
     res.cookie("accessToken", accessToken, {
-  httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-  sameSite: "strict",
-  maxAge: 15 * 60 * 1000,
-}); 
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+      maxAge: 15 * 60 * 1000,
+    }); 
 
 
     res.status(201).json({
