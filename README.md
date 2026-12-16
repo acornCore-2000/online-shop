@@ -1,140 +1,123 @@
 # Online Shop
+
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=node.js)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-A full-stack e-commerce web application built from scratch with a React/TypeScript frontend and a Node.js/Express/TypeScript backend, backed by PostgreSQL. It covers the full shopping flow: browsing products by category, cart management, checkout, order tracking, and returns — all behind a JWT-based authentication system.
+A full-stack e-commerce application with a React/TypeScript frontend and a Node.js/Express backend backed by PostgreSQL. Shop by category or season, manage a cart, check out, track orders, and request returns.
+
+## Live demo
+
+- **Storefront:** [online-shop-frontend-pied.vercel.app](https://online-shop-frontend-pied.vercel.app)
+- **API:** [online-shop-backend-six.vercel.app](https://online-shop-backend-six.vercel.app)
 
 ## Features
 
-- **Authentication** — signup/login with hashed passwords (bcrypt), short-lived access tokens + rotating refresh tokens stored as httpOnly cookies, automatic token refresh on the frontend via an Axios interceptor.
-- **Product catalog** — browse by category (men / women / unisex) and by seasonal collection (summer / winter), with clothing, shoes, and accessories.
-- **Cart** — add/remove items with real-time stock checks.
-- **Checkout & orders** — cart-to-order conversion runs inside a database transaction with row-level locking (`SELECT ... FOR UPDATE`) to safely handle concurrent requests; orders move through `pending → under review → delivered`.
-- **Order management** — increase/decrease item quantities while pending, cancel orders, request returns on delivered items.
-- **Profile management** — update name, email, phone number, and address.
-- **Security** — Helmet, rate limiting on sensitive routes (login/signup/checkout), input validation, ownership checks on every order/return lookup.
-
-## Screenshots
-
-<p align="center">
-  <a href="./frontend/public/screenshots/product-catalog.png">
-    <img src="./frontend/public/screenshots/product-catalog.png" alt="Product catalog with product details and cart controls" width="180" />
-  </a>
-  <a href="./frontend/public/screenshots/category-browser.png">
-    <img src="./frontend/public/screenshots/category-browser.png" alt="Category browser for clothing, shoes, and accessories" width="180" />
-  </a>
-  <a href="./frontend/public/screenshots/cart.png">
-    <img src="./frontend/public/screenshots/cart.png" alt="Shopping cart with quantity controls and checkout total" width="180" />
-  </a>
-  <a href="./frontend/public/screenshots/orders-and-returns.png">
-    <img src="./frontend/public/screenshots/orders-and-returns.png" alt="Order history with delivery status and return request flow" width="180" />
-  </a>
-</p>
-
-<p align="center">
-  Click an image to view it in full size.
-</p>
+- Secure signup and login with hashed passwords, short-lived access tokens, rotating refresh tokens, and HTTP-only cookies.
+- Browse clothing, shoes, and accessories by category and seasonal collection.
+- Add and remove cart items with stock checks.
+- Checkout with a database transaction and row-level locking to protect inventory.
+- Track orders through pending, under-review, and delivered states; edit or cancel pending orders and request returns for delivered items.
+- Manage profile details and delivery address.
+- Security middleware, rate limiting, request validation, and ownership checks.
 
 ## Tech stack
 
-**Frontend:** React 19, TypeScript, Vite, React Router, TanStack Query (React Query), Axios, CSS Modules
-
-**Backend:** Node.js, Express 5, TypeScript, PostgreSQL (`pg`), JSON Web Tokens, bcrypt, Helmet, express-rate-limit, AWS S3 (product images)
+**Frontend:** React 19, TypeScript, Vite, React Router, TanStack Query, Axios, CSS Modules  
+**Backend:** Node.js, Express 5, TypeScript, PostgreSQL, JWT, bcrypt, Helmet, express-rate-limit  
+**Product images:** AWS S3-compatible storage
 
 ## Project structure
 
 ```text
 online-shop/
 ├── backend/
-│   ├── database/
-│   │   └── schema.sql
+│   ├── database/       # schema.sql and seed.sql
 │   ├── server.ts
-│   └── src/
-│       ├── routes/       # auth, products, cart, orders, profile, returns...
-│       ├── middleware/   # auth guard, rate limiting, error handling, validation
-│       └── config/       # database pool, CORS
+│   └── src/            # routes, middleware, and configuration
 └── frontend/
-    ├── public/
-    │   └── screenshots/
-    └── src/
-        ├── pages/        # route-level views (Home, Cart, Checkout, Orders, Profile...)
-        ├── components/   # reusable UI (ProductCard, Header, order item lists...)
-        ├── api/          # Axios instances + typed API calls
-        ├── context/      # auth context
-        └── lib/          # shared helpers
+    ├── public/screenshots/
+    └── src/            # pages, components, API clients, and shared helpers
 ```
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js 18+
-- A PostgreSQL database
+- Node.js 18+ and npm
+- PostgreSQL
+- S3-compatible storage credentials if you want to load product images
 
-### 1. Clone the repo
+### 1. Clone and install dependencies
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/acornCore-2000/online-shop.git
 cd online-shop
-```
 
-### 2. Backend setup
-
-```bash
 cd backend
-npm install
+npm ci
 cp .env.example .env
-cd ..
+cd ../frontend
+npm ci
+cp .env.example .env
 ```
 
-### 3. Database setup
+### 2. Create and seed the database
 
-1. In pgAdmin, create a new PostgreSQL database named `online_shop`.
-
-2. From the project root, run:
+Create a PostgreSQL database named `online_shop`, then run both SQL files from the repository root:
 
 ```bash
 psql -U postgres -d online_shop -f backend/database/schema.sql
+psql -U postgres -d online_shop -f backend/database/seed.sql
 ```
 
-3. Update `backend/.env` with your database credentials:
+Update `backend/.env` with your local PostgreSQL connection details and required secrets. Set the database values to match your local server, for example:
 
 ```env
-DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/online_shop
+PORT=5000
+NODE_ENV=development
+DB_USER=postgres
+DB_PASSWORD=YOUR_PASSWORD
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=online_shop
+ACCESS_TOKEN_SECRET=YOUR_LONG_RANDOM_SECRET
+REFRESH_TOKEN_SECRET=ANOTHER_LONG_RANDOM_SECRET
+SESSION_SECRET=ANOTHER_LONG_RANDOM_SECRET
 ```
 
-4. Start the backend:
+Keep the S3 variables from `.env.example` and fill them in if using product image storage. Never commit `.env` files.
+
+### 3. Run the backend and frontend
+
+Start the backend in one terminal:
 
 ```bash
 cd backend
 npm run dev
 ```
 
-5. Seed the database with sample products:
-
-```bash
-psql -U postgres -d online_shop -f backend/database/seed.sql
-```
-
-### 4. Frontend setup
-
-Open a new terminal, then run:
+For local development, set `VITE_API_URL=http://localhost:5000` in `frontend/.env` (the example file points to the deployed API). Then start Vite in another terminal:
 
 ```bash
 cd frontend
-npm install
-cp .env.example .env
 npm run dev
 ```
 
-The frontend runs on `http://localhost:5173` and the backend on `http://localhost:5000` by default.
+The frontend runs on `http://localhost:5173` and the backend defaults to port `5000`.
 
-## Environment variables
+## Screenshots
 
-Both `backend/.env.example` and `frontend/.env.example` list every variable the app needs, with placeholder values — copy each to `.env` and fill in your own values. **Never commit real `.env` files** (they're already git-ignored).
+<p align="center">
+  <a href="./frontend/public/screenshots/product-catalog.png"><img src="./frontend/public/screenshots/product-catalog.png" alt="Product catalog with product details and cart controls" width="180" /></a>
+  <a href="./frontend/public/screenshots/category-browser.png"><img src="./frontend/public/screenshots/category-browser.png" alt="Category browser for clothing, shoes, and accessories" width="180" /></a>
+  <a href="./frontend/public/screenshots/cart.png"><img src="./frontend/public/screenshots/cart.png" alt="Shopping cart with quantity controls and checkout total" width="180" /></a>
+  <a href="./frontend/public/screenshots/orders-and-returns.png"><img src="./frontend/public/screenshots/orders-and-returns.png" alt="Order history with delivery status and return request flow" width="180" /></a>
+</p>
+
+<p align="center">Click an image to view it in full size.</p>
 
 ## License
 
